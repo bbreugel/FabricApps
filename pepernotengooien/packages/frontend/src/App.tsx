@@ -75,6 +75,9 @@ function saveFailureMessage(error: unknown) {
   if (code === 'SQL_AUTHENTICATION_FAILED') {
     return 'The app identity could not authenticate to SQL. Check its database access and refresh the deployed app identity.';
   }
+  if (message.includes('SAVE_RUN_FAILED:RUN_REJECTED')) {
+    return 'The server rejected this run because its throw log did not pass the checks. Play another run; if this keeps happening, check the function log line "saveGameRun rejected the run".';
+  }
   if (serverCode === 'SQL_ERROR_ELOGIN') {
     return 'SQL rejected the app identity while opening the database connection, before the save procedure ran. Confirm the exact deployed Functions identity is recognized in WS_Benito_App; an EXECUTE grant alone cannot fix a login failure.';
   }

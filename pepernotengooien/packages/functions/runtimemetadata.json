@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "3.0",
+  "schemaVersion": "2.0",
   "functions": [
     {
       "functionName": "saveGameRun",
@@ -79,8 +79,7 @@
       ],
       "contextAudiences": [
         "Sql"
-      ],
-      "capabilities": []
+      ]
     },
     {
       "functionName": "loadScoreboard",
@@ -104,8 +103,7 @@
       ],
       "contextAudiences": [
         "Sql"
-      ],
-      "capabilities": []
+      ]
     },
     {
       "functionName": "loadAnalysis",
@@ -129,8 +127,7 @@
       ],
       "contextAudiences": [
         "Sql"
-      ],
-      "capabilities": []
+      ]
     }
   ]
 }

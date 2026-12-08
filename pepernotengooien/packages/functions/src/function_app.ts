@@ -106,10 +106,11 @@ function validateRun(
       entry.speed > 2_000 ||
       entry.kid < 0 ||
       entry.kid > 3 ||
-      entry.endX < -30 ||
-      entry.endX > 990 ||
-      entry.endY < 0 ||
-      entry.endY > 560 ||
+      // a pepernoot can leave the screen at the sides or over the top before it counts as a miss
+      entry.endX < -500 ||
+      entry.endX > 1500 ||
+      entry.endY < -5000 ||
+      entry.endY > 600 ||
       entry.flightMs < 0 ||
       entry.flightMs > 60_000
     ) {
@@ -192,16 +193,23 @@ udf.func(
     throwsJson: string,
     ctx: RayfinContext<Record<string, never>, AudienceType.Sql>
   ): Promise<{ saved: true } | { saved: false; code: string }> => {
-    const log = validateRun(
-      playerName,
-      score,
-      throws,
-      catches,
-      chocolateCatches,
-      bestStreak,
-      startedAt,
-      throwsJson
-    );
+    let log: ThrowRecord[];
+    try {
+      log = validateRun(
+        playerName,
+        score,
+        throws,
+        catches,
+        chocolateCatches,
+        bestStreak,
+        startedAt,
+        throwsJson
+      );
+    } catch (error) {
+      // a rejected run returns a readable code instead of an HTTP 500
+      console.error('saveGameRun rejected the run:', error instanceof Error ? error.message : error);
+      return { saved: false, code: 'RUN_REJECTED' };
+    }
     const playerEmail = ctx.getClaims().email;
     if (!playerEmail || playerEmail.length > 256) {
       throw new Error('Your signed-in account does not have a usable email.');
