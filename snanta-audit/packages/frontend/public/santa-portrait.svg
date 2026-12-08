@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240" fill="none">
+  <title>Santa Claus</title>
+  <desc>Santa Claus waves, wearing his red hat and coat.</desc>
+  <circle cx="140" cy="122" r="104" fill="#20375A"/>
+  <circle cx="219" cy="48" r="24" fill="#F4D887" opacity=".9"/>
+  <path d="M37 193c24-35 59-53 103-53s79 18 103 53v25H37v-25Z" fill="#C8102E"/>
+  <path d="M108 144h64v55h-64z" fill="#F2C49A"/>
+  <path d="M95 195c9-22 25-35 45-35s36 13 45 35v23H95v-23Z" fill="#FFF8E9"/>
+  <path d="M72 207c14-38 37-57 68-57s54 19 68 57v11H72v-11Z" fill="#C8102E"/>
+  <path d="m122 153 18 21 18-21v-18h-36v18Z" fill="#F2C49A"/>
+  <path d="M110 181h60v37h-60z" fill="#FFF8E9"/>
+  <path d="M137 177h6v41h-6z" fill="#E8B64C"/>
+  <rect x="107" y="188" width="66" height="13" rx="6.5" fill="#14213D"/>
+  <rect x="133" y="186" width="14" height="17" rx="3" fill="#E8B64C"/>
+  <path d="M82 103c0-34 25-61 58-61s58 27 58 61v20c0 34-25 57-58 57s-58-23-58-57v-20Z" fill="#F2C49A"/>
+  <path d="M81 107c-7-40 19-72 60-72 30 0 54 18 59 51-18-8-34-21-46-38-11 20-37 34-73 37v22Z" fill="#C8102E"/>
+  <path d="M78 99c-3-10 3-17 13-16m103 12c12-1 18 7 15 17" stroke="#FFF8E9" stroke-linecap="round" stroke-width="12"/>
+  <circle cx="201" cy="48" r="11" fill="#FFF8E9"/>
+  <path d="M87 119c7-21 27-32 52-28 18 3 33-1 47-13 12 13 15 32 12 50l-15 17-11-18c-10 8-20 11-31 7-13 17-33 22-48 12l-6-27Z" fill="#FFF8E9"/>
+  <path d="M107 119c6-5 13-5 19 0m28 0c6-5 13-5 19 0" stroke="#6F4A3A" stroke-linecap="round" stroke-width="4"/>
+  <circle cx="117" cy="126" r="3" fill="#14213D"/>
+  <circle cx="163" cy="126" r="3" fill="#14213D"/>
+  <path d="M132 145c6 5 12 5 18 0" stroke="#A94F46" stroke-linecap="round" stroke-width="3"/>
+  <path d="M222 123c14-8 22-19 25-34m-19 39c16-2 28-8 36-19m-39 25c15 5 28 4 41-3" stroke="#F2C49A" stroke-linecap="round" stroke-width="8"/>
+  <path d="m264 89 8-10m-3 19 12-4m-16 13 11 5" stroke="#F2C49A" stroke-linecap="round" stroke-width="5"/>
+  <path d="M48 75h14m-7-7v14M218 162h12m-6-6v12" stroke="#FFF2C6" stroke-linecap="round" stroke-width="3"/>
+</svg>

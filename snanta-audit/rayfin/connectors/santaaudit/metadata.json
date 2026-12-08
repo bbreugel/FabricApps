@@ -1,0 +1,576 @@
+{
+  "source": "santaaudit",
+  "connector": "fabric-sqldatabase",
+  "connectionString": "livvk7d2hiwubjksvc47josfhu-qw3otqjyqo6uneifpulboydemu.database.fabric.microsoft.com",
+  "discoveredAt": "2026-12-03T10:56:45.996Z",
+  "schemas": [
+    {
+      "schemaName": "audit",
+      "tables": [
+        {
+          "tableName": "AuditedItem",
+          "columns": [
+            {
+              "columnName": "AuditedItemId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0,
+              "identity": {
+                "seed": "1",
+                "increment": "1"
+              }
+            },
+            {
+              "columnName": "FabricItemId",
+              "dataType": "uniqueidentifier",
+              "isNullable": false
+            },
+            {
+              "columnName": "WorkspaceId",
+              "dataType": "uniqueidentifier",
+              "isNullable": false
+            },
+            {
+              "columnName": "WorkspaceName",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 256
+            },
+            {
+              "columnName": "ItemName",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 256
+            },
+            {
+              "columnName": "ItemType",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 50
+            },
+            {
+              "columnName": "OwnerName",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 256
+            },
+            {
+              "columnName": "OwnerEmail",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 256
+            },
+            {
+              "columnName": "Score",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "Verdict",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 10
+            },
+            {
+              "columnName": "RiskByChristmas",
+              "dataType": "int",
+              "isNullable": true,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "Views90d",
+              "dataType": "int",
+              "isNullable": true,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "LastAuditRunId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "FirstSeenAt",
+              "dataType": "datetime2",
+              "isNullable": false,
+              "datePrecision": 0,
+              "default": "(sysutcdatetime())"
+            },
+            {
+              "columnName": "LastSeenAt",
+              "dataType": "datetime2",
+              "isNullable": false,
+              "datePrecision": 0,
+              "default": "(sysutcdatetime())"
+            },
+            {
+              "columnName": "IsDeleted",
+              "dataType": "bit",
+              "isNullable": false,
+              "default": "((0))"
+            }
+          ],
+          "primaryKeyColumns": [
+            "AuditedItemId"
+          ],
+          "foreignKeys": [
+            {
+              "constraintName": "FK_AuditedItem_AuditRun",
+              "columnName": "LastAuditRunId",
+              "referencedTableSchema": "audit",
+              "referencedTableName": "AuditRun",
+              "referencedColumnName": "AuditRunId"
+            }
+          ]
+        },
+        {
+          "tableName": "AuditRun",
+          "columns": [
+            {
+              "columnName": "AuditRunId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0,
+              "identity": {
+                "seed": "1",
+                "increment": "1"
+              }
+            },
+            {
+              "columnName": "StartedAt",
+              "dataType": "datetime2",
+              "isNullable": false,
+              "datePrecision": 0,
+              "default": "(sysutcdatetime())"
+            },
+            {
+              "columnName": "FinishedAt",
+              "dataType": "datetime2",
+              "isNullable": true,
+              "datePrecision": 0
+            },
+            {
+              "columnName": "Mode",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 10
+            },
+            {
+              "columnName": "Status",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 20,
+              "default": "('running')"
+            },
+            {
+              "columnName": "ItemsChecked",
+              "dataType": "int",
+              "isNullable": true,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "TenantScore",
+              "dataType": "decimal",
+              "isNullable": true,
+              "precision": 5,
+              "scale": 1
+            },
+            {
+              "columnName": "ErrorMessage",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 4000
+            }
+          ],
+          "primaryKeyColumns": [
+            "AuditRunId"
+          ]
+        },
+        {
+          "tableName": "FixStep",
+          "columns": [
+            {
+              "columnName": "FixStepId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0,
+              "identity": {
+                "seed": "1",
+                "increment": "1"
+              }
+            },
+            {
+              "columnName": "SignalCode",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 30
+            },
+            {
+              "columnName": "StepOrder",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "StepText",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 400
+            }
+          ],
+          "primaryKeyColumns": [
+            "FixStepId"
+          ]
+        },
+        {
+          "tableName": "Promise",
+          "columns": [
+            {
+              "columnName": "PromiseId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0,
+              "identity": {
+                "seed": "1",
+                "increment": "1"
+              }
+            },
+            {
+              "columnName": "AuditedItemId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "PromisedBy",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 256
+            },
+            {
+              "columnName": "PromisedByEmail",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 256
+            },
+            {
+              "columnName": "PromisedFor",
+              "dataType": "date",
+              "isNullable": false,
+              "datePrecision": 0
+            },
+            {
+              "columnName": "Note",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 400
+            },
+            {
+              "columnName": "CreatedAt",
+              "dataType": "datetime2",
+              "isNullable": false,
+              "datePrecision": 0,
+              "default": "(sysutcdatetime())"
+            },
+            {
+              "columnName": "Status",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 10,
+              "default": "('open')"
+            },
+            {
+              "columnName": "CheckedAt",
+              "dataType": "datetime2",
+              "isNullable": true,
+              "datePrecision": 0
+            }
+          ],
+          "primaryKeyColumns": [
+            "PromiseId"
+          ],
+          "foreignKeys": [
+            {
+              "constraintName": "FK_Promise_AuditedItem",
+              "columnName": "AuditedItemId",
+              "referencedTableSchema": "audit",
+              "referencedTableName": "AuditedItem",
+              "referencedColumnName": "AuditedItemId"
+            }
+          ]
+        },
+        {
+          "tableName": "ScoreHistory",
+          "columns": [
+            {
+              "columnName": "AuditedItemId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "ScoreDate",
+              "dataType": "date",
+              "isNullable": false,
+              "datePrecision": 0
+            },
+            {
+              "columnName": "Score",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            }
+          ],
+          "primaryKeyColumns": [
+            "AuditedItemId",
+            "ScoreDate"
+          ],
+          "foreignKeys": [
+            {
+              "constraintName": "FK_ScoreHistory_AuditedItem",
+              "columnName": "AuditedItemId",
+              "referencedTableSchema": "audit",
+              "referencedTableName": "AuditedItem",
+              "referencedColumnName": "AuditedItemId"
+            }
+          ]
+        },
+        {
+          "tableName": "Signal",
+          "columns": [
+            {
+              "columnName": "SignalId",
+              "dataType": "bigint",
+              "isNullable": false,
+              "precision": 19,
+              "scale": 0,
+              "identity": {
+                "seed": "1",
+                "increment": "1"
+              }
+            },
+            {
+              "columnName": "AuditRunId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "AuditedItemId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "SignalCode",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 30
+            },
+            {
+              "columnName": "Value",
+              "dataType": "decimal",
+              "isNullable": true,
+              "precision": 18,
+              "scale": 2
+            },
+            {
+              "columnName": "Unit",
+              "dataType": "varchar",
+              "isNullable": true,
+              "maxLength": 20
+            },
+            {
+              "columnName": "Penalty",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "EvidenceText",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 400
+            },
+            {
+              "columnName": "VerdictText",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 400
+            }
+          ],
+          "primaryKeyColumns": [
+            "SignalId"
+          ],
+          "foreignKeys": [
+            {
+              "constraintName": "FK_Signal_AuditedItem",
+              "columnName": "AuditedItemId",
+              "referencedTableSchema": "audit",
+              "referencedTableName": "AuditedItem",
+              "referencedColumnName": "AuditedItemId"
+            },
+            {
+              "constraintName": "FK_Signal_AuditRun",
+              "columnName": "AuditRunId",
+              "referencedTableSchema": "audit",
+              "referencedTableName": "AuditRun",
+              "referencedColumnName": "AuditRunId"
+            }
+          ]
+        },
+        {
+          "tableName": "stg_Item",
+          "columns": [
+            {
+              "columnName": "AuditRunId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "FabricItemId",
+              "dataType": "uniqueidentifier",
+              "isNullable": false
+            },
+            {
+              "columnName": "WorkspaceId",
+              "dataType": "uniqueidentifier",
+              "isNullable": false
+            },
+            {
+              "columnName": "WorkspaceName",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 256
+            },
+            {
+              "columnName": "ItemName",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 256
+            },
+            {
+              "columnName": "ItemType",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 50
+            },
+            {
+              "columnName": "OwnerName",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 256
+            },
+            {
+              "columnName": "OwnerEmail",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 256
+            },
+            {
+              "columnName": "Score",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "Verdict",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 10
+            },
+            {
+              "columnName": "RiskByChristmas",
+              "dataType": "int",
+              "isNullable": true,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "Views90d",
+              "dataType": "int",
+              "isNullable": true,
+              "precision": 10,
+              "scale": 0
+            }
+          ]
+        },
+        {
+          "tableName": "stg_Signal",
+          "columns": [
+            {
+              "columnName": "AuditRunId",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "FabricItemId",
+              "dataType": "uniqueidentifier",
+              "isNullable": false
+            },
+            {
+              "columnName": "SignalCode",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 30
+            },
+            {
+              "columnName": "Value",
+              "dataType": "decimal",
+              "isNullable": true,
+              "precision": 18,
+              "scale": 2
+            },
+            {
+              "columnName": "Unit",
+              "dataType": "varchar",
+              "isNullable": true,
+              "maxLength": 20
+            },
+            {
+              "columnName": "Penalty",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "EvidenceText",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 400
+            },
+            {
+              "columnName": "VerdictText",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 400
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

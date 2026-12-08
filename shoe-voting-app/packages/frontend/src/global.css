@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Bridged tokens — kept in `@theme static` so the CSS vars are always
+   emitted, not tree-shaken when no Tailwind utility consumes them.
+   Required because <VegaVisual> and <DataGrid> read these at runtime via
+   `useCssTheme()` and project them into a JS theme object (Vega's SVG output
+   cannot resolve `var()` references). */
+@theme static {
+  --color-brand: #087f5b;
+  --color-brand-foreground: #087f5b;
+  --color-hover: #f5f0e7;
+}
+
+@theme {
+  /* Color tokens — light theme
+     Usage: bg-*, text-*, border-* (e.g. bg-primary text-primary-foreground)
+     Each token has a -foreground pair for text on that surface. */
+  --color-background: #f6f3eb;
+  --color-foreground: #202b25;
+
+  --color-card: #fffdf8;
+  --color-card-foreground: #202b25;
+
+  --color-popover: #fffdf8;
+  --color-popover-foreground: #202b25;
+
+  --color-primary: #087f5b;
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #ebe8de;
+  --color-secondary-foreground: #202b25;
+
+  --color-muted: #ece9df;
+  --color-muted-foreground: #5e6c63;
+
+  --color-accent: #fce8d8;
+  --color-accent-foreground: #55260d;
+
+  --color-destructive: #b42318;
+  --color-destructive-foreground: #ffffff;
+
+  --color-border: #d7d2c4;
+  --color-input: #d7d2c4;
+  --color-ring: #087f5b;
+  --color-orange: #ed7537;
+  --color-orange-foreground: #ffffff;
+
+  --radius-none: 0;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
+  --radius-5xl: 36px;
+  --radius-6xl: 44px;
+  --radius-full: 9999px;
+  --radius: 12px;
+
+  /* Spacing — 4px grid; use only these tokens, no interpolation. *-nudge = base − 2px.
+     Usage: p-*, m-*, gap-* (e.g. p-400 gap-300) */
+  --spacing-none: 0;
+  --spacing-100-nudge: 2px;
+  --spacing-100: 4px;
+  --spacing-200-nudge: 6px;
+  --spacing-200: 8px;
+  --spacing-300-nudge: 10px;
+  --spacing-300: 12px;
+  --spacing-400: 16px;
+  --spacing-500: 20px;
+  --spacing-600: 24px;
+  --spacing-700: 28px;
+  --spacing-800: 32px;
+
+  /* Font Sizes — 100-based scale 
+     Usage: text-* (e.g. text-300, text-hero-900) */
+  --text-100: 10px;
+  --text-200: 12px;
+  --text-300: 14px;
+  --text-400: 16px;
+  --text-500: 20px;
+  --text-600: 24px;
+  --text-hero-700: 28px;
+  --text-hero-800: 32px;
+  --text-hero-900: 40px;
+  --text-hero-1000: 68px;
+
+  /* Line Heights — paired with font sizes
+     Usage: leading-* (e.g. leading-300) */
+  --leading-100: 14px;
+  --leading-200: 16px;
+  --leading-300: 20px;
+  --leading-400: 22px;
+  --leading-500: 28px;
+  --leading-600: 32px;
+  --leading-hero-700: 36px;
+  --leading-hero-800: 40px;
+  --leading-hero-900: 52px;
+  --leading-hero-1000: 92px;
+
+  /* Font Weights
+     Usage: font-* (e.g. font-semibold) */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --font-heading: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-base: 'DM Sans', 'Segoe UI', sans-serif;
+  --font-monospace:
+    Consolas, 'Courier New', Courier, monospace; /* code, pre-formatted text */
+  --font-numeric:
+    Bahnschrift, 'Segoe UI',
+    /* KPI values, numeric displays */ 'Segoe UI Web (West European)',
+    -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+
+  /* Icon Sizes — 100-based scale
+     Usage: icon-size-* custom utility (e.g. icon-size-200) */
+  --icon-size-100: 12px;
+  --icon-size-200: 16px;
+  --icon-size-300: 20px;
+  --icon-size-400: 24px;
+  --icon-size-500: 28px;
+  --icon-size-600: 32px;
+  --icon-size-700: 48px;
+}
+
+@utility icon-size-* {
+  width: --value(--icon-size-*);
+  height: --value(--icon-size-*);
+}
+
+@layer base {
+  .dark {
+    --color-background: #15221c;
+    --color-foreground: #f5f3ed;
+    --color-card: #1d2c24;
+    --color-card-foreground: #f5f3ed;
+    --color-popover: #1d2c24;
+    --color-popover-foreground: #f5f3ed;
+    --color-primary: #57c49b;
+    --color-primary-foreground: #10251c;
+    --color-secondary: #26372e;
+    --color-secondary-foreground: #f5f3ed;
+    --color-muted: #223229;
+    --color-muted-foreground: #b4c3b9;
+    --color-accent: #503421;
+    --color-accent-foreground: #ffe4cf;
+    --color-destructive: #f97066;
+    --color-destructive-foreground: #2b0d0b;
+    --color-border: #3a4b41;
+    --color-input: #3a4b41;
+    --color-ring: #57c49b;
+    --color-orange: #f28a52;
+    --color-orange-foreground: #27170e;
+    --color-brand: #57c49b;
+    --color-brand-foreground: #78d6b3;
+    --color-hover: #26372e;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}

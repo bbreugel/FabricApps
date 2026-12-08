@@ -1,0 +1,92 @@
+{
+  "source": "gamedb",
+  "connector": "fabric-sqldatabase",
+  "connectionString": "r3meomhomnauha5dgcdmmiyiey-ukyd336b264utl5yvqnnxbkvja.database.fabric.microsoft.com",
+  "discoveredAt": "2026-12-04T15:14:08.462Z",
+  "schemas": [
+    {
+      "schemaName": "game",
+      "tables": [
+        {
+          "tableName": "GameRun",
+          "columns": [
+            {
+              "columnName": "GameRunId",
+              "dataType": "bigint",
+              "isNullable": false,
+              "precision": 19,
+              "scale": 0,
+              "identity": {
+                "seed": "1",
+                "increment": "1"
+              }
+            },
+            {
+              "columnName": "PlayerName",
+              "dataType": "nvarchar",
+              "isNullable": false,
+              "maxLength": 24
+            },
+            {
+              "columnName": "PlayerEmail",
+              "dataType": "nvarchar",
+              "isNullable": true,
+              "maxLength": 256
+            },
+            {
+              "columnName": "Score",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "Throws",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "Catches",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "BestStreak",
+              "dataType": "int",
+              "isNullable": false,
+              "precision": 10,
+              "scale": 0
+            },
+            {
+              "columnName": "StartedAt",
+              "dataType": "datetime2",
+              "isNullable": false,
+              "datePrecision": 0
+            },
+            {
+              "columnName": "EndedAt",
+              "dataType": "datetime2",
+              "isNullable": false,
+              "datePrecision": 0,
+              "default": "(sysutcdatetime())"
+            },
+            {
+              "columnName": "GameVersion",
+              "dataType": "varchar",
+              "isNullable": false,
+              "maxLength": 10,
+              "default": "('1.0')"
+            }
+          ],
+          "primaryKeyColumns": [
+            "GameRunId"
+          ]
+        }
+      ]
+    }
+  ]
+}

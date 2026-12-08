@@ -1,0 +1,184 @@
+{
+  "runtime": "TypeScript",
+  "functionsMetadata": [
+    {
+      "name": "saveGameRun",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "saveGameRun"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Sql",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Sql"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ saved: true } | { saved: false; code: string }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "playerName",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "score",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "throws",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "catches",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "chocolateCatches",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "bestStreak",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "startedAt",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "throwsJson",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<Record<string, never>, AudienceType.Sql>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\n  'saveGameRun',\n  async (\n    playerName: string,\n    score: number,\n    throws: number,\n    catches: number,\n    chocolateCatches: number,\n    bestStreak: number,\n    startedAt: string,\n    throwsJson: string,\n    ctx: RayfinContext<Record<string, never>, AudienceType.Sql>\n  ): Promise<{ saved: true } | { saved: false; code: string }> => {\n    const log = validateRun(\n      playerName,\n      score,\n      throws,\n      catches,\n      chocolateCatches,\n      bestStreak,\n      startedAt,\n      throwsJson\n    );\n    const playerEmail = ctx.getClaims().email;\n    if (!playerEmail || playerEmail.length > 256) {\n      throw new Error('Your signed-in account does not have a usable email.');\n    }\n\n    let pool: sql.ConnectionPool | undefined;\n    try {\n      pool = new sql.ConnectionPool({\n        server: SQL_SERVER,\n        database: SQL_DATABASE,\n        options: { encrypt: true, trustServerCertificate: false },\n        authentication: {\n          type: 'azure-active-directory-access-token',\n          options: { token: ctx.Tokens.Sql },\n        },\n      });\n      await pool.connect();\n      await pool\n        .request()\n        .input('PlayerName', sql.NVarChar(24), playerName.trim())\n        .input('PlayerEmail', sql.NVarChar(256), playerEmail)\n        .input('Score', sql.Int, score)\n        .input('Throws', sql.Int, throws)\n        .input('Catches', sql.Int, catches)\n        .input('ChocolateCatches', sql.Int, chocolateCatches)\n        .input('BestStreak', sql.Int, bestStreak)\n        .input('StartedAt', sql.DateTime2, new Date(startedAt))\n        .input('ThrowsJson', sql.NVarChar(sql.MAX), JSON.stringify(log))\n        .execute('game.usp_SaveRun');\n      return { saved: true };\n    } catch (error) {\n      console.error('saveGameRun SQL operation failed:', error);\n      return { saved: false, code: sqlFailureCode(error) };\n    } finally {\n      if (pool?.connected) {\n        try {\n          await pool.close();\n        } catch (error) {\n          console.error('saveGameRun connection cleanup failed:', error);\n        }\n      }\n    }\n  },\n  []\n)",
+      "capabilities": []
+    },
+    {
+      "name": "loadScoreboard",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "loadScoreboard"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Sql",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Sql"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<\n    | {\n        loaded: true;\n        totals: {\n          runsLogged: number;\n          players: number;\n          pepernotenThrown: number;\n          pepernotenCaught: number;\n          chocolateCaught: number;\n          catchRatePct: number | null;\n          lastRunAt: string | null;\n        } | null;\n        highScores: { highScoreRank: number; playerName: string; score: number; catches: number; throws: number }[];\n        mine: {\n          gameRunId: number;\n          playerName: string;\n          score: number;\n          catches: number;\n          chocolateCatches: number;\n          throws: number;\n          bestStreak: number;\n          endedAt: string;\n          isPersonalBest: number;\n        }[];\n        recent: { gameRunId: number; playerName: string; score: number; catches: number; throws: number; endedAt: string }[];\n      }\n    | { loaded: false; code: string }\n  >",
+        "fabricFunctionParameters": [
+          {
+            "name": "highScoreLimit",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "SqlCtx",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\n  'loadScoreboard',\n  async (\n    highScoreLimit: number,\n    ctx: SqlCtx\n  ): Promise<\n    | {\n        loaded: true;\n        totals: {\n          runsLogged: number;\n          players: number;\n          pepernotenThrown: number;\n          pepernotenCaught: number;\n          chocolateCaught: number;\n          catchRatePct: number | null;\n          lastRunAt: string | null;\n        } | null;\n        highScores: { highScoreRank: number; playerName: string; score: number; catches: number; throws: number }[];\n        mine: {\n          gameRunId: number;\n          playerName: string;\n          score: number;\n          catches: number;\n          chocolateCatches: number;\n          throws: number;\n          bestStreak: number;\n          endedAt: string;\n          isPersonalBest: number;\n        }[];\n        recent: { gameRunId: number; playerName: string; score: number; catches: number; throws: number; endedAt: string }[];\n      }\n    | { loaded: false; code: string }\n  > => {\n    const limit = Number.isInteger(highScoreLimit) ? Math.min(Math.max(highScoreLimit, 1), 50) : 10;\n    const email = ctx.getClaims().email ?? '';\n    let pool: sql.ConnectionPool | undefined;\n    try {\n      pool = await openPool(ctx);\n      const [totals, highScores, mine, recent] = await Promise.all([\n        pool.request().query(\n          `SELECT TOP (1) RunsLogged, Players, PepernotenThrown, PepernotenCaught, ChocolateCaught, CatchRatePct, LastRunAt\n             FROM game.vw_RunTotals`\n        ),\n        pool.request().input('Limit', sql.Int, limit).query(\n          `SELECT TOP (@Limit) HighScoreRank, PlayerName, Score, Catches, Throws\n             FROM game.vw_HighScore\n            ORDER BY HighScoreRank, EndedAt`\n        ),\n        pool.request().input('Email', sql.NVarChar(256), email).query(\n          `SELECT TOP (10) GameRunId, PlayerName, Score, Catches, ChocolateCatches, Throws, BestStreak, EndedAt, IsPersonalBest\n             FROM game.vw_PlayerRun\n            WHERE PlayerEmail = @Email\n            ORDER BY EndedAt DESC`\n        ),\n        pool.request().query(\n          `SELECT TOP (8) GameRunId, PlayerName, Score, Catches, Throws, EndedAt\n             FROM game.vw_RecentRun\n            ORDER BY EndedAt DESC`\n        ),\n      ]);\n      const t = totals.recordset[0];\n      return {\n        loaded: true,\n        totals: t\n          ? {\n              runsLogged: Number(t.RunsLogged),\n              players: Number(t.Players),\n              pepernotenThrown: Number(t.PepernotenThrown),\n              pepernotenCaught: Number(t.PepernotenCaught),\n              chocolateCaught: Number(t.ChocolateCaught),\n              catchRatePct: num(t.CatchRatePct),\n              lastRunAt: t.LastRunAt ? iso(t.LastRunAt) : null,\n            }\n          : null,\n        highScores: highScores.recordset.map((r) => ({\n          highScoreRank: Number(r.HighScoreRank),\n          playerName: String(r.PlayerName),\n          score: Number(r.Score),\n          catches: Number(r.Catches),\n          throws: Number(r.Throws),\n        })),\n        mine: mine.recordset.map((r) => ({\n          gameRunId: Number(r.GameRunId),\n          playerName: String(r.PlayerName),\n          score: Number(r.Score),\n          catches: Number(r.Catches),\n          chocolateCatches: Number(r.ChocolateCatches),\n          throws: Number(r.Throws),\n          bestStreak: Number(r.BestStreak),\n          endedAt: iso(r.EndedAt),\n          isPersonalBest: Number(r.IsPersonalBest),\n        })),\n        recent: recent.recordset.map((r) => ({\n          gameRunId: Number(r.GameRunId),\n          playerName: String(r.PlayerName),\n          score: Number(r.Score),\n          catches: Number(r.Catches),\n          throws: Number(r.Throws),\n          endedAt: iso(r.EndedAt),\n        })),\n      };\n    } catch (error) {\n      console.error('loadScoreboard SQL operation failed:', error);\n      return { loaded: false, code: sqlFailureCode(error) };\n    } finally {\n      await closePool(pool);\n    }\n  },\n  []\n)",
+      "capabilities": []
+    },
+    {
+      "name": "loadAnalysis",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "loadAnalysis"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Sql",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Sql"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<\n    | {\n        loaded: true;\n        throws: {\n          gameThrowId: number;\n          gameRunId: number;\n          playerName: string;\n          endedAt: string;\n          throwNo: number;\n          angleDeg: number;\n          speed: number;\n          wind: number;\n          windBucket: string;\n          windBucketOrder: number;\n          isChocolate: boolean;\n          isCaught: boolean;\n          childNo: number | null;\n          childName: string | null;\n          endX: number;\n          endY: number;\n          flightMs: number;\n        }[];\n        byChild: { scope: string; childNo: number; childName: string; throws: number; catches: number; catchRatePct: number | null }[];\n        byWind: { scope: string; windBucketOrder: number; windBucket: string; throws: number; catches: number; catchRatePct: number | null }[];\n        runs: {\n          gameRunId: number;\n          playerName: string;\n          score: number;\n          catches: number;\n          chocolateCatches: number;\n          throws: number;\n          bestStreak: number;\n          endedAt: string;\n        }[];\n      }\n    | { loaded: false; code: string }\n  >",
+        "fabricFunctionParameters": [
+          {
+            "name": "scope",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "SqlCtx",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\n  'loadAnalysis',\n  async (\n    scope: string,\n    ctx: SqlCtx\n  ): Promise<\n    | {\n        loaded: true;\n        throws: {\n          gameThrowId: number;\n          gameRunId: number;\n          playerName: string;\n          endedAt: string;\n          throwNo: number;\n          angleDeg: number;\n          speed: number;\n          wind: number;\n          windBucket: string;\n          windBucketOrder: number;\n          isChocolate: boolean;\n          isCaught: boolean;\n          childNo: number | null;\n          childName: string | null;\n          endX: number;\n          endY: number;\n          flightMs: number;\n        }[];\n        byChild: { scope: string; childNo: number; childName: string; throws: number; catches: number; catchRatePct: number | null }[];\n        byWind: { scope: string; windBucketOrder: number; windBucket: string; throws: number; catches: number; catchRatePct: number | null }[];\n        runs: {\n          gameRunId: number;\n          playerName: string;\n          score: number;\n          catches: number;\n          chocolateCatches: number;\n          throws: number;\n          bestStreak: number;\n          endedAt: string;\n        }[];\n      }\n    | { loaded: false; code: string }\n  > => {\n    const isMine = scope !== 'all';\n    const email = ctx.getClaims().email ?? '';\n    const scopeValue = isMine ? email : 'Everyone';\n    const onlyMine = isMine ? 'WHERE PlayerEmail = @Email' : '';\n    let pool: sql.ConnectionPool | undefined;\n    try {\n      pool = await openPool(ctx);\n      const [throwRows, byChild, byWind, runs] = await Promise.all([\n        pool.request().input('Email', sql.NVarChar(256), email).query(\n          `SELECT TOP (400) GameThrowId, GameRunId, PlayerName, EndedAt, ThrowNo, AngleDeg, Speed, Wind,\n                  WindBucket, WindBucketOrder, IsChocolate, IsCaught, ChildNo, ChildName, EndX, EndY, FlightMs\n             FROM game.vw_ThrowAnalysis\n             ${onlyMine}\n            ORDER BY EndedAt DESC, ThrowNo DESC`\n        ),\n        pool.request().input('Scope', sql.NVarChar(256), scopeValue).query(\n          `SELECT Scope, ChildNo, ChildName, Throws, Catches, CatchRatePct\n             FROM game.vw_CatchRateByChild\n            WHERE Scope = @Scope\n            ORDER BY ChildNo`\n        ),\n        pool.request().input('Scope', sql.NVarChar(256), scopeValue).query(\n          `SELECT Scope, WindBucketOrder, WindBucket, Throws, Catches, CatchRatePct\n             FROM game.vw_CatchRateByWind\n            WHERE Scope = @Scope\n            ORDER BY WindBucketOrder`\n        ),\n        pool.request().input('Email', sql.NVarChar(256), email).query(\n          `SELECT TOP (20) GameRunId, PlayerName, Score, Catches, ChocolateCatches, Throws, BestStreak, EndedAt\n             FROM game.vw_PlayerRun\n             ${onlyMine}\n            ORDER BY EndedAt DESC`\n        ),\n      ]);\n      return {\n        loaded: true,\n        throws: throwRows.recordset.map((r) => ({\n          gameThrowId: Number(r.GameThrowId),\n          gameRunId: Number(r.GameRunId),\n          playerName: String(r.PlayerName),\n          endedAt: iso(r.EndedAt),\n          throwNo: Number(r.ThrowNo),\n          angleDeg: Number(r.AngleDeg),\n          speed: Number(r.Speed),\n          wind: Number(r.Wind),\n          windBucket: String(r.WindBucket),\n          windBucketOrder: Number(r.WindBucketOrder),\n          isChocolate: Boolean(r.IsChocolate),\n          isCaught: Boolean(r.IsCaught),\n          childNo: num(r.ChildNo),\n          childName: r.ChildName === null ? null : String(r.ChildName),\n          endX: Number(r.EndX),\n          endY: Number(r.EndY),\n          flightMs: Number(r.FlightMs ?? 0),\n        })),\n        byChild: byChild.recordset.map((r) => ({\n          scope: String(r.Scope),\n          childNo: Number(r.ChildNo),\n          childName: String(r.ChildName),\n          throws: Number(r.Throws),\n          catches: Number(r.Catches),\n          catchRatePct: num(r.CatchRatePct),\n        })),\n        byWind: byWind.recordset.map((r) => ({\n          scope: String(r.Scope),\n          windBucketOrder: Number(r.WindBucketOrder),\n          windBucket: String(r.WindBucket),\n          throws: Number(r.Throws),\n          catches: Number(r.Catches),\n          catchRatePct: num(r.CatchRatePct),\n        })),\n        runs: runs.recordset.map((r) => ({\n          gameRunId: Number(r.GameRunId),\n          playerName: String(r.PlayerName),\n          score: Number(r.Score),\n          catches: Number(r.Catches),\n          chocolateCatches: Number(r.ChocolateCatches),\n          throws: Number(r.Throws),\n          bestStreak: Number(r.BestStreak),\n          endedAt: iso(r.EndedAt),\n        })),\n      };\n    } catch (error) {\n      console.error('loadAnalysis SQL operation failed:', error);\n      return { loaded: false, code: sqlFailureCode(error) };\n    } finally {\n      await closePool(pool);\n    }\n  },\n  []\n)",
+      "capabilities": []
+    }
+  ],
+  "packageVersions": {
+    "@microsoft/fabric-user-data-functions": "2.1.0"
+  },
+  "workerCapabilities": [
+    "secrets-endpoint"
+  ]
+}

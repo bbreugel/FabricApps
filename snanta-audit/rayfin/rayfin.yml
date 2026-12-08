@@ -1,0 +1,43 @@
+id: snanta-audit
+name: Santa Audit
+version: 1.0.0
+services:
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+      externalEntraExchange: true
+    password:
+      enabled: false
+    allowedRedirectUris:
+      - http://localhost:5173
+      - http://localhost:5174
+      - http://127.0.0.1:5174
+      - https://roomy-lark-fa343c9e2e-westeurope.webapp.fabricapps.net
+  data:
+    enabled: false
+    path: packages/data
+    buildCommand: npm run build
+  staticHosting:
+    enabled: true
+    path: packages/frontend
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+    assetAccess: protected
+    embedded:
+      only: false
+  storage:
+    enabled: false
+  functions:
+    enabled: false
+connectors:
+  - name: santaaudit
+    type: fabric-sqldatabase
+    config:
+      workspaceId: c1e9b685-8338-46bd-9105-7d1617606465
+      itemId: 3ac3e027-d565-428a-a8c2-7984637f83b8
+    auth:
+      type: application
+    operations:
+      - name: read

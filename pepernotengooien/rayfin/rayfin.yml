@@ -1,0 +1,47 @@
+id: pepernotengooien
+name: Pepernotengooien
+version: 1.0.0
+services:
+  functions:
+    enabled: true
+    path: packages/functions
+    buildCommand: npm run build
+    auth:
+      type: application
+  auth:
+    enabled: true
+    fabric:
+      enabled: true
+      externalEntraExchange: true
+    password:
+      enabled: false
+    allowedRedirectUris:
+      - http://localhost:5173
+      - http://localhost:5174
+      - http://127.0.0.1:5174
+      - https://flat-gale-dd56c5ee80-westeurope.webapp.fabricapps.net
+  data:
+    enabled: false
+    path: packages/data
+    buildCommand: npm run build
+  staticHosting:
+    enabled: true
+    path: packages/frontend
+    folder: dist
+    buildCommand: npm run build:fabric
+    indexDocument: index.html
+    assetAccess: protected
+    embedded:
+      only: false
+  storage:
+    enabled: false
+connectors:
+  - name: gamedb
+    type: fabric-sqldatabase
+    config:
+      workspaceId: ef3db0a2-d7c1-49b9-afb8-ac1adb855548
+      itemId: 78b29402-3d27-4854-80af-61968555d37f
+    auth:
+      type: application
+    operations:
+      - name: read

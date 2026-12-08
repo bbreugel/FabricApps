@@ -1,0 +1,50 @@
+{
+  "runtime": "TypeScript",
+  "functionsMetadata": [
+    {
+      "name": "getCommuteAdvice",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "getCommuteAdvice"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<AdviceResult>",
+        "fabricFunctionParameters": [
+          {
+            "name": "request",
+            "dataType": "AdviceRequest",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func(\n  'getCommuteAdvice',\n  async (\n    request: AdviceRequest,\n    ctx: RayfinContext,\n  ): Promise<AdviceResult> => {\n    const invalidMessage = validateRequest(request);\n    if (invalidMessage) {\n      return { ok: false, code: 'INVALID_INPUT', message: invalidMessage };\n    }\n\n    try {\n      const [traffic, weatherResult] = await Promise.all([\n        getNdwTraffic(),\n        getOptionalKnmiForecast(ctx),\n      ]);\n      const breakdown = scoreAdvice(\n        request,\n        traffic,\n        weatherResult.weather,\n        weatherResult.notice,\n      );\n      const score = Math.max(\n        0,\n        Math.min(\n          100,\n          breakdown.reduce((total, item) => total + item.points, 0),\n        ),\n      );\n\n      return {\n        ok: true,\n        traffic,\n        weather: weatherResult.weather,\n        weatherNotice: weatherResult.notice,\n        decision: {\n          score,\n          recommendation:\n            score >= 65\n              ? 'WORK_FROM_HOME'\n              : score >= 40\n                ? 'CONSIDER_HOME'\n                : 'GO_TO_OFFICE',\n          breakdown,\n        },\n      };\n    } catch (error) {\n      if (error instanceof ProviderError) {\n        return { ok: false, code: error.code, message: error.message };\n      }\n\n      return {\n        ok: false,\n        code: 'PROVIDER_UNAVAILABLE',\n        message:\n          'Live NDW traffic data could not be reached. Check the connection and try again.',\n      };\n    }\n  },\n  [],\n)",
+      "capabilities": []
+    }
+  ],
+  "packageVersions": {
+    "@microsoft/fabric-user-data-functions": "2.0.1"
+  },
+  "workerCapabilities": [
+    "secrets-endpoint"
+  ]
+}
