@@ -297,35 +297,8 @@ udf.func(
   'loadScoreboard',
   async (
     highScoreLimit: number,
-    ctx: SqlCtx
-  ): Promise<
-    | {
-        loaded: true;
-        totals: {
-          runsLogged: number;
-          players: number;
-          pepernotenThrown: number;
-          pepernotenCaught: number;
-          chocolateCaught: number;
-          catchRatePct: number | null;
-          lastRunAt: string | null;
-        } | null;
-        highScores: { highScoreRank: number; playerName: string; score: number; catches: number; throws: number }[];
-        mine: {
-          gameRunId: number;
-          playerName: string;
-          score: number;
-          catches: number;
-          chocolateCatches: number;
-          throws: number;
-          bestStreak: number;
-          endedAt: string;
-          isPersonalBest: number;
-        }[];
-        recent: { gameRunId: number; playerName: string; score: number; catches: number; throws: number; endedAt: string }[];
-      }
-    | { loaded: false; code: string }
-  > => {
+    ctx: RayfinContext<Record<string, never>, AudienceType.Sql>
+  ): Promise<{ loaded: true; totals: { runsLogged: number; players: number; pepernotenThrown: number; pepernotenCaught: number; chocolateCaught: number; catchRatePct: number | null; lastRunAt: string | null; } | null; highScores: { highScoreRank: number; playerName: string; score: number; catches: number; throws: number }[]; mine: { gameRunId: number; playerName: string; score: number; catches: number; chocolateCatches: number; throws: number; bestStreak: number; endedAt: string; isPersonalBest: number; }[]; recent: { gameRunId: number; playerName: string; score: number; catches: number; throws: number; endedAt: string }[]; } | { loaded: false; code: string }> => {
     const limit = Number.isInteger(highScoreLimit) ? Math.min(Math.max(highScoreLimit, 1), 50) : 10;
     const email = ctx.getClaims().email ?? '';
     let pool: sql.ConnectionPool | undefined;
@@ -408,44 +381,8 @@ udf.func(
   'loadAnalysis',
   async (
     scope: string,
-    ctx: SqlCtx
-  ): Promise<
-    | {
-        loaded: true;
-        throws: {
-          gameThrowId: number;
-          gameRunId: number;
-          playerName: string;
-          endedAt: string;
-          throwNo: number;
-          angleDeg: number;
-          speed: number;
-          wind: number;
-          windBucket: string;
-          windBucketOrder: number;
-          isChocolate: boolean;
-          isCaught: boolean;
-          childNo: number | null;
-          childName: string | null;
-          endX: number;
-          endY: number;
-          flightMs: number;
-        }[];
-        byChild: { scope: string; childNo: number; childName: string; throws: number; catches: number; catchRatePct: number | null }[];
-        byWind: { scope: string; windBucketOrder: number; windBucket: string; throws: number; catches: number; catchRatePct: number | null }[];
-        runs: {
-          gameRunId: number;
-          playerName: string;
-          score: number;
-          catches: number;
-          chocolateCatches: number;
-          throws: number;
-          bestStreak: number;
-          endedAt: string;
-        }[];
-      }
-    | { loaded: false; code: string }
-  > => {
+    ctx: RayfinContext<Record<string, never>, AudienceType.Sql>
+  ): Promise<{ loaded: true; throws: { gameThrowId: number; gameRunId: number; playerName: string; endedAt: string; throwNo: number; angleDeg: number; speed: number; wind: number; windBucket: string; windBucketOrder: number; isChocolate: boolean; isCaught: boolean; childNo: number | null; childName: string | null; endX: number; endY: number; flightMs: number; }[]; byChild: { scope: string; childNo: number; childName: string; throws: number; catches: number; catchRatePct: number | null }[]; byWind: { scope: string; windBucketOrder: number; windBucket: string; throws: number; catches: number; catchRatePct: number | null }[]; runs: { gameRunId: number; playerName: string; score: number; catches: number; chocolateCatches: number; throws: number; bestStreak: number; endedAt: string; }[]; } | { loaded: false; code: string }> => {
     const isMine = scope !== 'all';
     const email = ctx.getClaims().email ?? '';
     const scopeValue = isMine ? email : 'Everyone';
